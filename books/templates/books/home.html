@@ -1,0 +1,72 @@
+{% extends 'books/base.html' %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-6">Browse Books</h1>
+    
+    <!-- Search and Filter -->
+    <form method="GET" class="bg-white p-6 rounded-lg shadow-md mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <input 
+                type="text" 
+                name="q" 
+                value="{{ query }}"
+                placeholder="Search by title or author..." 
+                class="border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+            <select 
+                name="category" 
+                class="border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+                <option value="">All Categories</option>
+                {% for value, label in categories %}
+                    <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button 
+                type="submit" 
+                class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition"
+            >
+                Search
+            </button>
+        </div>
+    </form>
+
+    <!-- Books Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {% for book in books %}
+            <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition">
+                {% if book.cover_image %}
+                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="w-full h-64 object-cover">
+                {% else %}
+                    <div class="w-full h-64 bg-gray-300 flex items-center justify-center">
+                        <span class="text-6xl">📖</span>
+                    </div>
+                {% endif %}
+                <div class="p-4">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">{{ book.title }}</h3>
+                    <p class="text-gray-600 mb-2">by {{ book.author }}</p>
+                    <p class="text-sm text-blue-600 mb-3">{{ book.category }}</p>
+                    <div class="flex items-center mb-3">
+                        <span class="text-yellow-500">⭐</span>
+                        <span class="ml-1 text-gray-700">{{ book.average_rating }} / 5</span>
+                        <span class="ml-2 text-gray-500 text-sm">({{ book.reviews.count }} reviews)</span>
+                    </div>
+                    <a 
+                        href="{% url 'book_detail' book.pk %}" 
+                        class="block text-center bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
+                    >
+                        View Details
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-span-full text-center py-12">
+                <p class="text-gray-600 text-xl">No books found. Try a different search!</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
